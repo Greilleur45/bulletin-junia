@@ -20,6 +20,12 @@ export function TopBar({ specKey, specialization, onExport, onImport, onShare, o
   const fileRef = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState(false);
   const editing = mode === "advanced";
+  const themeLabel = theme === "light" ? "Passer en thème sombre" : "Passer en thème clair";
+  const quick = [
+    { label: "Transférer", Icon: QrCode, run: onShare },
+    { label: "Sauvegarder", Icon: FileDown, run: onExport },
+    { label: "Imprimer", Icon: Printer, run: () => window.print() },
+  ];
   const run = (fn: () => void) => () => { setMenu(false); fn(); };
 
   useEffect(() => {
@@ -31,6 +37,7 @@ export function TopBar({ specKey, specialization, onExport, onImport, onShare, o
 
   return (
     <header className="topbar">
+      <div className="topbar__flow" aria-hidden />
       <div className="brand">
         <Mascot specKey={specKey} />
         <div>
@@ -41,25 +48,30 @@ export function TopBar({ specKey, specialization, onExport, onImport, onShare, o
 
       <input ref={fileRef} type="file" accept="application/json" hidden
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = ""; }} />
-      <div className="menu-wrap">
-        <button className="btn btn--ghost btn--icon" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><MoreHorizontal size={20} /></button>
-        {menu && (
-          <>
-            <div className="menu-shade" onClick={() => setMenu(false)} />
-            <div className="menu">
-              <button className="menu__item" onClick={run(onShare)}><QrCode size={16} /> Transférer (QR)</button>
-              <button className="menu__item" onClick={run(onExport)}><FileDown size={16} /> Sauvegarder (JSON)</button>
-              <button className="menu__item" onClick={run(() => fileRef.current?.click())}><FileUp size={16} /> Importer une sauvegarde</button>
-              <button className="menu__item" onClick={run(() => window.print())}><Printer size={16} /> Imprimer / PDF</button>
-              <div className="menu__sep" />
-              <button className="menu__item" onClick={run(() => setMode(editing ? "simple" : "advanced"))}><Pencil size={16} /> {editing ? "Terminer l'édition" : "Modifier la maquette"}</button>
-              <button className="menu__item" onClick={run(toggle)}>{theme === "light" ? <><Moon size={16} /> Thème sombre</> : <><Sun size={16} /> Thème clair</>}</button>
-              <button className="menu__item" onClick={run(onReplayTour)}><GraduationCap size={16} /> Revoir le tutoriel</button>
-              <div className="menu__sep" />
-              <button className="menu__item danger" onClick={run(onReset)}><RotateCcw size={16} /> Réinitialiser le bulletin</button>
-            </div>
-          </>
-        )}
+      {/* Actions courantes dans l'en-tête ; faute de place, elles passent dans le menu. */}
+      <div className="topbar__actions">
+        {quick.map(({ label, Icon, run: act }) => (
+          <button key={label} className="btn btn--ghost quick" title={label} aria-label={label} onClick={act}><Icon size={18} /> <span>{label}</span></button>
+        ))}
+        <button className="btn btn--ghost btn--icon" title={themeLabel} aria-label={themeLabel} onClick={toggle}>{theme === "light" ? <Moon size={18} /> : <Sun size={18} />}</button>
+        <div className="menu-wrap">
+          <button className="btn btn--ghost btn--icon" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><MoreHorizontal size={20} /></button>
+          {menu && (
+            <>
+              <div className="menu-shade" onClick={() => setMenu(false)} />
+              <div className="menu">
+                {quick.map(({ label, Icon, run: act }) => (
+                  <button key={label} className="menu__item menu__item--quick" onClick={run(act)}><Icon size={16} /> {label}</button>
+                ))}
+                <button className="menu__item" onClick={run(() => fileRef.current?.click())}><FileUp size={16} /> Importer une sauvegarde</button>
+                <button className="menu__item" onClick={run(() => setMode(editing ? "simple" : "advanced"))}><Pencil size={16} /> {editing ? "Terminer l'édition" : "Modifier la maquette"}</button>
+                <button className="menu__item" onClick={run(onReplayTour)}><GraduationCap size={16} /> Revoir le tutoriel</button>
+                <div className="menu__sep" />
+                <button className="menu__item danger" onClick={run(onReset)}><RotateCcw size={16} /> Réinitialiser le bulletin</button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

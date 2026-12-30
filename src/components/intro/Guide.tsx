@@ -8,7 +8,7 @@ import { RobotArt } from "./RobotArt";
 const STEPS = [
   { title: "Saisis tes notes", text: "Cherche une matière ou un prof, ou ouvre une UE, puis entre tes notes. Tout reste enregistré sur cet appareil." },
   { title: "Vois ce qu'il te faut", text: "Vert, tu es au-dessus de 10. Rouge, tu es en dessous. Le minimum à avoir s'affiche sur chaque épreuve sans note." },
-  { title: "Le reste est dans le menu ⋯", text: "Transfert vers ton téléphone, sauvegarde, impression en PDF, et correction d'un coefficient s'il a changé." },
+  { title: "Garde ton bulletin avec toi", text: "En haut, tu peux le transférer vers ton téléphone, le sauvegarder ou l'imprimer. Le menu ⋯ sert aussi à corriger un coefficient." },
 ];
 
 /** Durées d'arrivée et de départ, accordées à intro.css. */

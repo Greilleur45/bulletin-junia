@@ -40,7 +40,7 @@ export function App() {
 
   return (
     <>
-      <div className="bg-ambient" aria-hidden />
+      <div className="bg-ambient" aria-hidden><i /><i /><i /></div>
       <div className="bg-noise" aria-hidden />
       {phase === "app"
         ? <Dashboard api={api} onImport={handleImport} onReset={handleReset} onReplayTour={() => setShowTour(true)} />

@@ -16,6 +16,7 @@
   --radius-sm: 12px;
   --blur: 10px;
   --kind-violet: #6a3fb0;
+  --kind-orange: #ff5a2c;
   --kind-magenta: #d6219a;
   --kind-blue: #2b6fd6;
   --kind-teal: #0f8f8a;
@@ -43,9 +44,6 @@
   --violet-soft: rgba(106, 63, 176, 0.14);
   --shadow: 0 14px 40px rgba(42, 22, 70, 0.14);
   --shadow-soft: 0 6px 20px rgba(42, 22, 70, 0.08);
-  --mesh-a: rgba(106, 63, 176, 0.16);
-  --mesh-b: rgba(255, 90, 44, 0.08);
-  --mesh-c: rgba(75, 42, 120, 0.1);
   --noise-opacity: 0.02;
   --accent: var(--violet-2);
   --accent-deep: var(--violet);
@@ -74,9 +72,6 @@
   --violet-soft: rgba(140, 100, 220, 0.2);
   --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
   --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --mesh-a: rgba(106, 63, 176, 0.32);
-  --mesh-b: rgba(255, 90, 44, 0.12);
-  --mesh-c: rgba(75, 42, 120, 0.24);
   --noise-opacity: 0.06;
   --accent: #b483ff;
   --accent-deep: #cbb0ff;
@@ -84,6 +79,7 @@
   --accent-2: var(--orange-2);
   --glow-accent: 0 0 24px rgba(180, 131, 255, 0.5);
   --kind-violet: #c3a3ff;
+  --kind-orange: #ff9d7a;
   --kind-magenta: #ff8fd2;
   --kind-blue: #6aa8ff;
   --kind-teal: #4fd1c5;
@@ -106,18 +102,10 @@ body {
 }
 .bg-ambient {
   position: fixed;
-  top: -20vmax;
-  right: -20vmax;
-  bottom: -20vmax;
-  left: -20vmax;
+  inset: 0;
   z-index: -2;
-  background:
-    radial-gradient(40vmax 40vmax at 12% 8%, var(--mesh-a), transparent 60%),
-    radial-gradient(38vmax 38vmax at 88% 14%, var(--mesh-b), transparent 58%),
-    radial-gradient(46vmax 46vmax at 50% 110%, var(--mesh-c), transparent 55%), var(--bg-1);
-  filter: saturate(115%);
-  animation: meshDrift 26s var(--ease) infinite alternate;
-  will-change: transform;
+  overflow: hidden;
+  background: var(--bg-1);
 }
 .bg-noise {
   position: fixed;
@@ -129,14 +117,6 @@ body {
   pointer-events: none;
   opacity: var(--noise-opacity);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-@keyframes meshDrift {
-  0% {
-    transform: translateZ(0) rotate(0) scale(1);
-  }
-  to {
-    transform: translate3d(2vmax, -2vmax, 0) rotate(4deg) scale(1.08);
-  }
 }
 .glass {
   background: var(--surface);
@@ -447,17 +427,9 @@ input:focus {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bg-ambient {
-    animation: none;
-  }
   * {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
-  }
-}
-@media (max-width: 768px) {
-  .bg-ambient {
-    animation: none;
   }
 }
 ::-webkit-scrollbar {
@@ -1258,3 +1230,76 @@ input:focus {
   .ue-group { grid-column: span var(--n3); }
   .ue-group__rows { grid-template-columns: repeat(var(--n3), minmax(0, 1fr)); }
 }
+
+/* ---------- En-tête : actions courantes ---------- */
+.topbar__actions { display: flex; align-items: center; gap: 4px; }
+.quick { display: none; padding: 10px 12px; }
+.quick span { display: none; }
+@media (min-width: 640px) {
+  .quick { display: inline-flex; }
+  .menu__item--quick { display: none; }
+}
+@media (min-width: 1000px) { .quick span { display: inline; } }
+
+/* ---------- Couleurs passives ----------
+   Une seule idée : le violet et l'orange de JUNIA circulent lentement.
+   Uniquement transform et opacity, pour ne pas fatiguer les téléphones. */
+.bg-ambient i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; will-change: transform; }
+.bg-ambient i:nth-child(1) { left: -35vmax; top: -45vmax; background: radial-gradient(closest-side, var(--flow-violet), transparent); animation: drift-a 19s ease-in-out infinite alternate; }
+.bg-ambient i:nth-child(2) { right: -40vmax; top: -30vmax; background: radial-gradient(closest-side, var(--flow-orange), transparent); animation: drift-b 23s ease-in-out infinite alternate; }
+.bg-ambient i:nth-child(3) { left: 10vmax; bottom: -60vmax; background: radial-gradient(closest-side, var(--flow-magenta), transparent); animation: drift-c 27s ease-in-out infinite alternate; }
+:root { --flow-violet: rgba(106, 63, 176, 0.24); --flow-orange: rgba(255, 90, 44, 0.15); --flow-magenta: rgba(214, 33, 154, 0.11); }
+:root[data-theme="dark"] { --flow-violet: rgba(116, 66, 200, 0.34); --flow-orange: rgba(255, 90, 44, 0.15); --flow-magenta: rgba(214, 33, 154, 0.13); }
+@keyframes drift-a { to { transform: translate(45vmax, 30vmax) scale(1.15); } }
+@keyframes drift-b { to { transform: translate(-50vmax, 35vmax) scale(0.85); } }
+@keyframes drift-c { to { transform: translate(30vmax, -25vmax) scale(1.2); } }
+
+.topbar { background: var(--violet-900); border-bottom: 0; }
+.topbar__flow { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.topbar__flow::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 300%;
+  background: linear-gradient(90deg, var(--violet-900), var(--violet) 18%, var(--violet-2) 30%, #a8326f 40%, #b8432f 46%, #a8326f 52%, var(--violet-2) 62%, var(--violet) 78%, var(--violet-900));
+  animation: flow 24s ease-in-out infinite alternate;
+}
+.topbar__flow::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 200%; height: 3px;
+  background: linear-gradient(90deg, var(--orange) 0 18%, #ffd35c 25%, var(--orange) 32% 68%, #ffd35c 75%, var(--orange) 82%);
+  animation: trail 6s linear infinite;
+}
+@keyframes flow { to { transform: translateX(-66.66%); } }
+@keyframes trail { from { transform: translateX(-50%); } to { transform: none; } }
+
+/* La moyenne remplit son bloc, sur 20, avec une surface qui ondule. */
+.grade-tile--large { position: relative; overflow: hidden; isolation: isolate; }
+.grade-tile__level { position: absolute; inset: auto 0 0; z-index: -1; background: var(--level); transition: height 0.7s var(--ease); }
+.grade-tile__level::before {
+  content: ""; position: absolute; left: 0; bottom: 100%; width: 200%; height: 9px; background: var(--level);
+  -webkit-mask: var(--wave) 0 100% / 120px 9px repeat-x; mask: var(--wave) 0 100% / 120px 9px repeat-x;
+  animation: wave-x 3.5s linear infinite;
+}
+.grade-tile--large { --level: color-mix(in srgb, currentColor 13%, transparent); --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 9' preserveAspectRatio='none'%3E%3Cpath d='M0 9V5Q30 -4 60 5T120 5V9Z'/%3E%3C/svg%3E"); }
+.grade-tile--large.grade-tile--passed, .grade-tile--large.grade-tile--retake { --level: rgba(0, 0, 0, 0.17); }
+@keyframes wave-x { to { transform: translateX(-120px); } }
+
+/* Sans action pendant 5 s : une lueur passe d'une carte à l'autre. */
+.ue-row, .module { position: relative; overflow: hidden; }
+.ue-row::after, .module::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 30%, var(--flow-violet) 44%, var(--flow-orange) 54%, transparent 68%);
+}
+:root[data-idle] .ue-row::after, :root[data-idle] .module::after { animation: sheen 7s ease-in-out infinite; }
+:root[data-idle] :is(.ue-row, .module):nth-child(2)::after { animation-delay: 0.3s; }
+:root[data-idle] :is(.ue-row, .module):nth-child(3)::after { animation-delay: 0.6s; }
+:root[data-idle] :is(.ue-row, .module):nth-child(4)::after { animation-delay: 0.9s; }
+:root[data-idle] :is(.ue-row, .module):nth-child(5)::after { animation-delay: 1.2s; }
+:root[data-idle] :is(.ue-row, .module):nth-child(6)::after { animation-delay: 1.5s; }
+:root[data-idle] :is(.ue-row, .module):nth-child(7)::after { animation-delay: 1.8s; }
+:root[data-idle] :is(.ue-row, .module):nth-child(8)::after { animation-delay: 2.1s; }
+:root[data-idle] :is(.ue-row, .module):nth-child(n + 9)::after { animation-delay: 2.4s; }
+@keyframes sheen { 0% { opacity: 1; transform: translateX(-100%); } 26% { opacity: 1; transform: translateX(100%); } 27%, 100% { opacity: 0; transform: translateX(100%); } }
+:root[data-idle] .mascot .robot__arm { animation: wave 0.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-ambient i, .topbar__flow::before, .topbar__flow::after, .grade-tile__level::before, .ue-row::after, .module::after { animation: none !important; }
+}
+.brand__junia { border-right-color: rgba(255, 255, 255, 0.55); }

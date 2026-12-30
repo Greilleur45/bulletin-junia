@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pencil } from "lucide-react";
 import type { BulletinApi } from "../hooks/useBulletin";
+import { useIdle } from "../hooks/useIdle";
 import { useOpenUe } from "../hooks/useOpenUe";
 import { parseGrade, ueGoal } from "../lib/calc";
 import { fmtGrade } from "../lib/format";
@@ -26,6 +27,7 @@ interface Props {
 export function Dashboard({ api, onImport, onReset, onReplayTour }: Props) {
   const { state } = api;
   const { mode, setMode } = useTheme();
+  useIdle();
   const { ueId, modId, open, close } = useOpenUe();
   const [share, setShare] = useState(false);
   const [form, setForm] = useState<FormState>(null);
