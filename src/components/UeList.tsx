@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { ChevronRight, Search, X } from "lucide-react";
 import type { BulletinState, Ue, UeStatus } from "../types";
-import { ectsSummary, globalAverage, isPassed, moduleAverage, PASS_MARK, splitUeName, ueGroup, ueStatus, type UeGroup } from "../lib/calc";
+import { ectsSummary, globalAverage, isPassed, moduleAverage, PASS_MARK, splitUeName, side, ueGroup, ueStatus, type UeGroup } from "../lib/calc";
 import { fmtCoeff, fmtGrade } from "../lib/format";
+import { GradeTile } from "./GradeTile";
 import { searchModules } from "../lib/search";
 
 const GROUPS: { id: UeGroup; label: string }[] = [
@@ -32,7 +33,7 @@ function UeRow({ ue, st, onOpen }: { ue: Ue; st: UeStatus; onOpen: (id: string) 
         <span className="ue-row__mods">{ue.modules.map((m) => m.name).join(", ")}</span>
       </span>
       <span className="ue-row__nums mono">
-        <span className="ue-row__avg">{fmtGrade(st.avg)}</span>
+        <GradeTile st={st} />
         {target && <span className="ue-row__need">{target}</span>}
       </span>
       <ChevronRight size={16} className="ue-row__go" aria-hidden />
@@ -55,7 +56,7 @@ function Results({ state, query, onOpen }: { state: BulletinState; query: string
                 <span className="ue-row__in">{ue.name}</span>
                 <span className="ue-row__meta">{[mod.code, mod.teacher].filter(Boolean).join(" · ")}</span>
               </span>
-              <span className="ue-row__nums mono"><span className="ue-row__avg">{fmtGrade(moduleAverage(state, mod))}</span></span>
+              <span className="ue-row__nums mono"><span className={`ue-row__avg ${side(moduleAverage(state, mod))}`}>{fmtGrade(moduleAverage(state, mod))}</span></span>
               <ChevronRight size={16} className="ue-row__go" aria-hidden />
             </button>
           ))}

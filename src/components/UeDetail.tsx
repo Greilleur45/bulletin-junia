@@ -1,9 +1,18 @@
 import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, Plus, Target } from "lucide-react";
 import type { BulletinState, Ue, UeStatus } from "../types";
-import { coeffWarning, PASS_MARK, splitUeName, ueGroup, ueStatus } from "../lib/calc";
+import { coeffWarning, PASS_MARK, splitUeName, ueStatus } from "../lib/calc";
 import { fmtCoeff, fmtGrade } from "../lib/format";
+import { GradeTile } from "./GradeTile";
 import { ModuleCard, type ModuleActions } from "./ModuleCard";
 import { Simulator } from "./Simulator";
+
+/** Écart à 10, en points de moyenne. */
+function margin(st: UeStatus): string {
+  const d = Math.abs((st.avg ?? 0) - PASS_MARK);
+  if (d < 0.005) return "Pile à la moyenne.";
+  const pts = `${fmtGrade(d)} point${d >= 2 ? "s" : ""}`;
+  return (st.avg ?? 0) > PASS_MARK ? `${pts} au-dessus de 10.` : `Il manque ${pts}.`;
+}
 
 function Verdict({ st }: { st: UeStatus }) {
   const custom = st.goal > PASS_MARK;
@@ -16,9 +25,9 @@ function Verdict({ st }: { st: UeStatus }) {
   switch (st.verdict) {
     case "inProgress": return towardsGoal;
     case "secured": return <>Validée quoi qu'il arrive.{custom && <> {towardsGoal}</>}</>;
-    case "validated": return <>UE validée.{custom && (st.goalOutOfReach ? ` Objectif ${goal} manqué.` : ` Objectif ${goal} atteint.`)}</>;
-    case "failed": return <>Sous 10 : rattrapage à prévoir.</>;
-    case "impossible": return <>10 hors d'atteinte (au mieux {fmtGrade(st.bestCase)}) : rattrapage à prévoir.</>;
+    case "validated": return <>{margin(st)}{custom && (st.goalOutOfReach ? ` Objectif ${goal} manqué.` : ` Objectif ${goal} atteint.`)}</>;
+    case "failed": return <>{margin(st)} Rattrapage à prévoir.</>;
+    case "impossible": return <>10 n'est plus atteignable (au mieux {fmtGrade(st.bestCase)}) : rattrapage à prévoir.</>;
     default: return st.totalW > 0 ? towardsGoal : <>Cette UE ne compte pas dans la moyenne.</>;
   }
 }
@@ -53,24 +62,22 @@ export function UeDetail({ ue, highlight, state, actions, onBack, onOpen, onEdit
         </span>
       </nav>
 
-      <header className={`glass ue-header ue-group--${ueGroup(st)}`}>
-        <div className="ue-header__top">
-          <div>
-            <div className="ue-row__meta">{[code, ue.ects ? `${ue.ects} ECTS` : ""].filter(Boolean).join(" · ")}</div>
-            <h1>{title}</h1>
+      <header className="glass ue-header">
+        <div className="ue-header__body">
+          <div className="ue-row__meta">{[code, ue.ects ? `${ue.ects} ECTS` : ""].filter(Boolean).join(" · ")}</div>
+          <h1>{title}</h1>
+          <div className="ue-header__foot">
+            <p><Verdict st={st} /></p>
+            <button className="btn btn--outline btn--mini" onClick={onEditTarget}>
+              <Target size={14} /> Objectif {fmtCoeff(st.goal)}
+            </button>
+            <button className="btn btn--outline btn--mini adv-only" onClick={onAddModule}><Plus size={14} /> Module</button>
           </div>
-          <div className="ue-header__avg mono">{fmtGrade(st.avg)}<small>/20</small></div>
+          {coeffWarning(st.coeffSum) && (
+            <div className="warn-text adv-only"><AlertTriangle size={13} /> La somme des coefficients vaut {fmtCoeff(st.coeffSum)} au lieu de 100.</div>
+          )}
         </div>
-        <div className="ue-header__foot">
-          <p><Verdict st={st} /></p>
-          <button className="btn btn--outline btn--mini" onClick={onEditTarget}>
-            <Target size={14} /> Objectif {fmtCoeff(st.goal)}
-          </button>
-          <button className="btn btn--outline btn--mini adv-only" onClick={onAddModule}><Plus size={14} /> Module</button>
-        </div>
-        {coeffWarning(st.coeffSum) && (
-          <div className="warn-text adv-only"><AlertTriangle size={13} /> La somme des coefficients vaut {fmtCoeff(st.coeffSum)} au lieu de 100.</div>
-        )}
+        <GradeTile key={ue.id} st={st} large />
       </header>
 
       {ue.modules.map((m) => <ModuleCard key={m.id} ue={ue} mod={m} state={state} actions={actions} min={min} highlight={m.id === highlight} />)}

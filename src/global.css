@@ -15,6 +15,7 @@
   --radius: 18px;
   --radius-sm: 12px;
   --blur: 10px;
+  --kind-violet: #6a3fb0;
   --kind-blue: #2b6fd6;
   --kind-teal: #0f8f8a;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -81,6 +82,7 @@
   --accent-soft: rgba(140, 100, 220, 0.22);
   --accent-2: var(--orange-2);
   --glow-accent: 0 0 24px rgba(180, 131, 255, 0.5);
+  --kind-violet: #c3a3ff;
   --kind-blue: #6aa8ff;
   --kind-teal: #4fd1c5;
 }
@@ -464,21 +466,6 @@ input:focus {
   background: var(--stroke-strong);
   border-radius: 999px;
 }
-.spec-card {
-  padding: 22px 12px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  transition:
-    transform 0.18s var(--ease),
-    border-color 0.18s;
-}
-.spec-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-}
 @keyframes reveal-up {
   0% {
     opacity: 0;
@@ -571,54 +558,6 @@ input:focus {
 }
 :root[data-mode="simple"] .adv-only {
   display: none !important;
-}
-.tour {
-  max-width: 460px;
-  text-align: center;
-}
-.tour__art {
-  width: 100%;
-  height: 150px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  background: var(--accent-soft);
-  margin-bottom: 18px;
-  color: var(--accent-deep);
-}
-.tour__title {
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 700;
-}
-.tour__text {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.55;
-  margin-top: 8px;
-}
-.tour__dots {
-  display: flex;
-  gap: 7px;
-  justify-content: center;
-  margin: 18px 0;
-}
-.tour__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--stroke-strong);
-  transition: all 0.2s;
-}
-.tour__dot.active {
-  width: 22px;
-  background: var(--accent);
-}
-.tour__nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
 }
 .mono {
   font-variant-numeric: tabular-nums;
@@ -931,22 +870,6 @@ input:focus {
   gap: 4px;
 }
 
-/* La couleur ne sert qu'au statut. */
-.ue-group--retake {
-  --status: var(--bad);
-}
-.ue-group--watch {
-  --status: var(--warn);
-}
-.ue-group--ongoing {
-  --status: var(--violet-2);
-}
-.ue-group--passed {
-  --status: var(--ok);
-}
-.ue-group--empty {
-  --status: var(--muted);
-}
 
 /* ---------- Accueil ---------- */
 .summary {
@@ -981,13 +904,6 @@ input:focus {
   margin: 0 4px 6px;
   font-size: 14px;
 }
-.ue-group__title::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--status);
-}
 .ue-group__title span {
   color: var(--muted);
   font-weight: 600;
@@ -995,7 +911,6 @@ input:focus {
 .ue-group__rows {
   overflow: hidden;
   border: 1px solid var(--stroke);
-  border-left: 4px solid var(--status);
   border-radius: 14px;
   background: var(--surface);
 }
@@ -1018,7 +933,10 @@ input:focus {
 .ue-row:hover {
   background: var(--accent-soft);
 }
-.ue-row:focus-visible,
+.ue-row:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
 .ue-row__main {
   flex: 1;
   min-width: 0;
@@ -1064,32 +982,10 @@ input:focus {
   justify-content: space-between;
   margin: -6px 0 -4px;
 }
-.ue-header {
-  padding: 16px;
-  border-left: 4px solid var(--status);
-}
-.ue-header__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
 .ue-header h1 {
   margin-top: 2px;
   font-size: 21px;
   line-height: 1.2;
-}
-.ue-header__avg {
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--text-strong);
-  white-space: nowrap;
-}
-.ue-header__avg small {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
 }
 .ue-header__foot {
   display: flex;
@@ -1267,4 +1163,69 @@ input:focus {
 .module.is-target {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* ---------- Validité ----------
+   Vert ou rouge selon le côté de 10. Teinté : provisoire. Aplat plein : définitif. */
+:root {
+  --ok-fill: #0a7a53;
+  --bad-fill: #cc2347;
+  --ok-text: #087049;
+  --bad-text: #b81c3e;
+  --ok-tint: #d5f3e5;
+  --bad-tint: #fddde4;
+}
+:root[data-theme="dark"] {
+  --ok-fill: #0b8259;
+  --bad-fill: #d02a4d;
+  --ok-text: #63e6b0;
+  --bad-text: #ff9db0;
+  --ok-tint: #123f35;
+  --bad-tint: #4d1a31;
+}
+.grade-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.grade-tile__num {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.grade-tile--ongoing { background: var(--ok-tint); color: var(--ok-text); }
+.grade-tile--watch { background: var(--bad-tint); color: var(--bad-text); }
+.grade-tile--passed { background: var(--ok-fill); color: #fff; }
+.grade-tile--retake { background: var(--bad-fill); color: #fff; }
+.grade-tile--large {
+  flex: 0 0 172px;
+  gap: 4px;
+  padding: 14px 8px;
+  border-radius: 0;
+}
+.grade-tile--large.grade-tile--empty { background: var(--accent-soft); }
+.grade-tile--large .grade-tile__num { font-size: 42px; line-height: 1; letter-spacing: -0.03em; }
+.grade-tile__word { display: inline-flex; align-items: center; gap: 5px; font-size: 14.5px; font-weight: 700; text-align: center; }
+.grade-tile.just-changed .grade-tile__num, .grade-tile.just-changed .grade-tile__word { animation: stamp 0.45s var(--ease) both; }
+@keyframes stamp { from { opacity: 0; transform: scale(1.7); } }
+.ue-header { display: flex; overflow: hidden; }
+.ue-header__body { flex: 1; min-width: 0; padding: 16px; }
+.input-note.is-ok { background: var(--ok-tint); border-color: var(--ok-text); color: var(--ok-text); }
+.input-note.is-bad { background: var(--bad-tint); border-color: var(--bad-text); color: var(--bad-text); }
+.ue-row__avg.is-ok, .module__avg.is-ok { color: var(--ok-text); }
+.ue-row__avg.is-bad, .module__avg.is-bad { color: var(--bad-text); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 560px) {
+  .grade-tile--large { flex-basis: 116px; }
+  .grade-tile--large .grade-tile__num { font-size: 32px; }
+  .grade-tile__word { font-size: 13px; }
+  .ue-header__body { padding: 14px; }
 }

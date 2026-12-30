@@ -1,6 +1,6 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import type { Assessment, BulletinState, Module, Ue } from "../types";
-import { coeffOf, moduleAverage } from "../lib/calc";
+import { coeffOf, moduleAverage, side } from "../lib/calc";
 import { fmtCoeff, fmtGrade } from "../lib/format";
 import { moduleDomId } from "../hooks/useOpenUe";
 import { KindChip } from "./KindChip";
@@ -44,7 +44,7 @@ function AssessmentRow({ ue, mod, a, state, actions, min }: Props & { a: Assessm
       {min != null && coeff > 0 && typeof state.grades[a.id] !== "number" && (
         <span className="assessment__min">min. <strong className="mono">{fmtGrade(min)}</strong></span>
       )}
-      <NumInput live value={state.grades[a.id]} className="input-note" placeholder="—" ariaLabel={`Note de ${mod.name}, ${a.name}`} onCommit={(v) => actions.setGrade(a.id, v)} />
+      <NumInput live value={state.grades[a.id]} className={`input-note ${side(state.grades[a.id])}`} placeholder="—" ariaLabel={`Note de ${mod.name}, ${a.name}`} onCommit={(v) => actions.setGrade(a.id, v)} />
     </div>
   );
 }
@@ -59,7 +59,7 @@ export function ModuleCard({ ue, mod, state, actions, min, highlight }: Props) {
           <h2 className="module__name">{mod.name}</h2>
           <div className="module__meta">{[mod.code, mod.teacher].filter(Boolean).join(" · ")}</div>
         </div>
-        {graded > 1 && <div className="module__avg mono"><small>moy.</small> {fmtGrade(moduleAverage(state, mod))}</div>}
+        {graded > 1 && <div className={`module__avg mono ${side(moduleAverage(state, mod))}`}><small>moy.</small> {fmtGrade(moduleAverage(state, mod))}</div>}
         <div className="tools adv-only">
           <button className="btn btn--outline btn--mini" onClick={() => actions.addAssessment(ue.id, mod.id)}><Plus size={13} /> Épreuve</button>
           <button className="btn btn--ghost btn--mini" aria-label={`Modifier le module ${mod.name}`} onClick={() => actions.editModule(ue.id, mod.id)}><Pencil size={13} /></button>

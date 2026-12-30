@@ -1,0 +1,22 @@
+import { useRef } from "react";
+import { Check, X } from "lucide-react";
+import type { UeStatus } from "../types";
+import { ueGroup, type UeGroup } from "../lib/calc";
+import { fmtGrade } from "../lib/format";
+
+const WORD: Record<UeGroup, string> = {
+  passed: "Validée", retake: "Non validée", ongoing: "Au-dessus de 10", watch: "Sous 10", empty: "Pas de note",
+};
+
+/** Moyenne d'une UE. Vert ou rouge selon le côté de 10 ; aplat plein une fois le sort de l'UE fixé. */
+export function GradeTile({ st, large = false }: { st: UeStatus; large?: boolean }) {
+  const group = ueGroup(st);
+  const initial = useRef(group);
+  const Icon = group === "passed" ? Check : group === "retake" ? X : null;
+  return (
+    <span key={group} className={`grade-tile grade-tile--${group}${large ? " grade-tile--large" : ""}${initial.current !== group ? " just-changed" : ""}`}>
+      <span className="grade-tile__num mono">{!large && Icon && <Icon size={15} strokeWidth={3.5} aria-hidden />}{fmtGrade(st.avg)}</span>
+      {large ? <span className="grade-tile__word">{Icon && <Icon size={15} strokeWidth={3.5} aria-hidden />}{WORD[group]}</span> : Icon && <span className="sr-only">{WORD[group]}</span>}
+    </span>
+  );
+}

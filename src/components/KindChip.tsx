@@ -1,5 +1,5 @@
 const KINDS: { test: RegExp; label: string; color: string }[] = [
-  { test: /^proj/i, label: "Projet", color: "var(--violet-2)" },
+  { test: /^proj/i, label: "Projet", color: "var(--kind-violet)" },
   { test: /^rap/i, label: "Rapport", color: "var(--kind-blue)" },
   { test: /^sout/i, label: "Soutenance", color: "var(--magenta)" },
   { test: /finale|^ef$|^ds/i, label: "Épreuve finale", color: "var(--orange)" },

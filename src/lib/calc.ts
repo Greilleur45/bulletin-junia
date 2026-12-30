@@ -173,3 +173,8 @@ export function ueGroup(st: UeStatus): UeGroup {
 export function coeffWarning(coeffSum: number): boolean {
   return coeffSum > 0 && Math.abs(coeffSum - 100) > 1;
 }
+
+/** Classe de couleur d'une note : de quel côté de 10 elle tombe. */
+export function side(grade: number | null | undefined): string {
+  return typeof grade !== "number" ? "" : grade >= PASS_MARK ? "is-ok" : "is-bad";
+}

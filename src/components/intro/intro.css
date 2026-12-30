@@ -1,0 +1,129 @@
+/* ---------- Personnages ---------- */
+.robot, .plane { display: block; width: 100%; overflow: visible; }
+.robot__flame { transform-box: fill-box; transform-origin: 50% 0; animation: flame 0.13s ease-in-out infinite alternate; }
+.robot__arm { transform-origin: 134px 132px; }
+.robot__eyes { transform-box: fill-box; transform-origin: center; animation: blink 3.8s infinite; }
+@keyframes flame { from { transform: scale(0.86, 0.66); } to { transform: scale(1.06, 1); } }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+@keyframes wave { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(20deg); } }
+@keyframes hover { from { transform: translateY(-5px) rotate(-1.5deg); } to { transform: translateY(6px) rotate(1.5deg); } }
+
+/* ---------- Choix du bulletin ---------- */
+.landing {
+  min-height: 100vh; min-height: 100dvh;
+  max-width: 860px; margin: 0 auto; padding: 28px 16px;
+  display: flex; flex-direction: column; justify-content: center; gap: 28px;
+  text-align: center;
+}
+.landing h1 { margin: 18px 0 6px; font-size: clamp(26px, 5vw, 38px); line-height: 1.1; }
+.landing p { margin: 0; font-size: 14px; }
+.landing footer { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.landing__choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.choice {
+  display: flex; flex-direction: column; min-width: 0; padding: 0;
+  border: 2px solid var(--stroke-strong); border-radius: 24px;
+  background: var(--surface-solid); color: var(--text-strong);
+  font: inherit; cursor: pointer; transition: border-color 0.2s;
+}
+.choice:hover, .choice:focus-visible { border-color: var(--accent); }
+.choice:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.choice__stage {
+  --stage: clamp(170px, 34vw, 270px);
+  position: relative; display: grid; place-items: center;
+  height: var(--stage); border-radius: 22px 22px 0 0; background: var(--accent-soft);
+}
+.choice__name { padding: 14px 10px 16px; font-weight: 700; font-size: clamp(14px, 2.4vw, 18px); line-height: 1.25; }
+.choice .robot { width: calc(var(--stage) * 0.62); height: calc(var(--stage) * 0.84); animation: robot-drop 1s 0.25s var(--ease) both, hover 1.5s 1.25s ease-in-out infinite alternate; }
+.choice--aero .choice__stage { overflow: hidden; align-items: end; }
+.choice--aero .choice__stage::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: var(--accent-soft); border-top: 2px solid var(--accent); }
+.choice .plane { position: relative; z-index: 1; width: 84%; margin-bottom: 13%; animation: plane-taxi 1.3s 0.35s var(--ease) both; }
+.choice--aero:hover .plane, .choice--aero:focus-visible .plane { animation: plane-taxi 1.3s 0.35s var(--ease) both, rumble 0.12s linear infinite; }
+.choice--meca:hover .robot__arm, .choice--meca:focus-visible .robot__arm { animation: wave 0.6s ease-in-out infinite; }
+@keyframes robot-drop { from { transform: translateY(-90vh) rotate(-14deg); } to { transform: translateY(-5px) rotate(-1.5deg); } }
+@keyframes plane-taxi { from { transform: translateX(-125%); } to { transform: none; } }
+@keyframes rumble { 50% { translate: 0 -1.5px; } }
+.landing.is-leaving > header, .landing.is-leaving > footer, .landing.is-leaving .choice__name { opacity: 0; transition: opacity 0.3s; }
+.landing.picked-meca .choice--aero { opacity: 0; transition: opacity 0.3s; }
+.picked-meca .robot { animation: robot-launch 0.75s cubic-bezier(0.6, -0.1, 0.8, 0.4) both; }
+.picked-meca .choice--meca { position: relative; z-index: 2; }
+@keyframes robot-launch { 0% { transform: none; } 28% { transform: translateY(16px) scale(1.06, 0.92); } 100% { transform: translateY(-115vh) scale(0.95, 1.08); } }
+
+/* ---------- Robot guide ---------- */
+.guide {
+  position: fixed; inset: 0; z-index: 120; padding: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 30px;
+  background: rgba(10, 6, 20, 0.55); animation: fade-in 0.4s ease both;
+}
+.guide.is-out { opacity: 0; transition: opacity 0.35s 0.45s; }
+.guide__robot { flex-shrink: 0; width: clamp(130px, 22vw, 220px); }
+.guide__hover { position: relative; }
+.is-talk .guide__hover { animation: hover 1.4s ease-in-out infinite alternate; }
+.is-talk .robot__arm { animation: wave 0.55s ease-in-out 4; }
+.is-in .guide__robot { animation: robot-arrive 1.25s both; }
+.is-out .guide__robot { animation: robot-leave 0.8s both; }
+.is-in .robot__flame, .is-out .robot__flame { animation-name: flame-full; }
+@keyframes flame-full { from { transform: scale(1, 1.05); } to { transform: scale(1.25, 1.5); } }
+@keyframes robot-arrive {
+  0% { transform: translate(-62vw, -70vh) rotate(34deg) scale(0.5); animation-timing-function: cubic-bezier(0.3, 0.2, 0.5, 1); }
+  58% { transform: translate(5vw, 9vh) rotate(-13deg) scale(1.04); animation-timing-function: ease-in-out; }
+  80% { transform: translate(-1vw, -2vh) rotate(5deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes robot-leave {
+  0% { transform: none; animation-timing-function: ease-out; }
+  28% { transform: translateY(20px) scale(1.07, 0.9); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
+  100% { transform: translate(38vw, -125vh) rotate(24deg) scale(0.75); }
+}
+.guide__smoke {
+  position: absolute; top: 88%; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%;
+  background: #e9e2f2; opacity: 0; animation: smoke 1.2s linear infinite;
+}
+.is-in .guide__smoke, .is-out .guide__smoke { animation-duration: 0.6s; }
+@keyframes smoke { 0% { opacity: 0; transform: scale(0.4); } 20% { opacity: 0.55; } 100% { opacity: 0; transform: translateY(74px) scale(2.1); } }
+.guide__bubble {
+  position: relative; width: min(400px, 100%); padding: 20px; border-radius: 22px;
+  background: var(--surface-solid); color: var(--text); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  transform-origin: 0 50%;
+}
+.is-talk .guide__bubble { animation: bubble 0.35s var(--ease) both; }
+.is-in .guide__bubble, .is-out .guide__bubble { visibility: hidden; }
+.guide__bubble.has-robot::before {
+  content: ""; position: absolute; left: -9px; top: calc(50% - 12px); width: 24px; height: 24px;
+  border-radius: 5px; background: inherit; transform: rotate(45deg);
+}
+@keyframes bubble { from { opacity: 0; transform: scale(0.7); } }
+.guide__step { position: relative; min-height: 108px; animation: fade-in 0.3s ease both; }
+.guide__step h2 { margin: 0 0 6px; font-size: 21px; line-height: 1.2; }
+.guide__step p { margin: 0; font-size: 15px; line-height: 1.5; }
+.guide__nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+@media (max-width: 640px) {
+  .guide { flex-direction: column-reverse; gap: 22px; }
+  .guide__bubble { transform-origin: 50% 100%; }
+  .guide__bubble.has-robot::before { left: calc(50% - 12px); top: auto; bottom: -9px; }
+}
+
+/* ---------- Décollage ---------- */
+.takeoff { position: fixed; inset: 0; z-index: 130; overflow: hidden; }
+.takeoff canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.takeoff__scene {
+  position: absolute; inset: 0; animation: fade-in 0.25s ease both;
+  background: linear-gradient(#8fc0ff, #dfe9ff 52%, #ffe3cf 74%);
+}
+.takeoff__runway {
+  position: absolute; inset: 74% 0 0; background: #6d6780; border-top: 5px solid #8b859d;
+}
+.takeoff__runway::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 34%; height: 8px;
+  background: repeating-linear-gradient(90deg, #f6f3ff 0 70px, transparent 70px 130px);
+}
+:root[data-theme="dark"] .takeoff__scene { background: linear-gradient(#120d2b, #35205f 50%, #a2527a 74%); }
+:root[data-theme="dark"] .takeoff__runway { background: #2b2540; border-color: #4b4266; }
+.takeoff__plane { position: absolute; z-index: 1; left: 0; bottom: 25.2%; width: clamp(230px, 40vw, 560px); transform-origin: 45% 92%; }
+.plane__gear { transition: transform 0.4s ease-in, opacity 0.4s; }
+.is-flying .plane__gear { transform: translateY(-34px); opacity: 0; }
+.takeoff.is-covered .takeoff__scene, .takeoff.is-covered .takeoff__plane { display: none; }
+.takeoff__skip { position: absolute; z-index: 2; right: 16px; bottom: 16px; background: var(--surface-solid); }
+
+@media (prefers-reduced-motion: reduce) {
+  .robot *, .choice .robot, .choice .plane, .guide__hover, .guide__smoke { animation: none !important; }
+}
