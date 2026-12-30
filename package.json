@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build && node -e \"fs.copyFileSync('dist/index.html','index.html')\"",
+    "build": "tsc --noEmit && vite build && node -e \"fs.cpSync('dist','.',{recursive:true})\"",
     "preview": "vite preview"
   },
   "dependencies": {

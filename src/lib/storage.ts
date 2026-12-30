@@ -57,12 +57,15 @@ export function normalizeState(raw: any, fallbackSpec: SpecKey): BulletinState {
   };
 }
 
+/** Bulletin d'une autre maquette : il garde ses propres UE et reste utilisable. */
+export function isOutdated(state: BulletinState): boolean {
+  return state.structure.maquette !== MAQUETTE;
+}
+
 export function loadState(): BulletinState | null {
   const raw = safeParse<any>(localStorage.getItem(STATE_KEY));
   if (!raw) return null;
-  const state = normalizeState(raw, specKeyFromLabel(raw?.structure?.specialization));
-  if (state.structure.maquette !== MAQUETTE) { clearState(); return null; }
-  return state;
+  return normalizeState(raw, specKeyFromLabel(raw?.structure?.specialization));
 }
 export function saveState(state: BulletinState): void {
   try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
@@ -88,9 +91,9 @@ export function exportJSON(state: BulletinState): void {
 export async function importJSON(file: File): Promise<BulletinState> {
   const text = await file.text();
   const parsed = safeParse<any>(text);
-  if (!parsed) throw new Error("Fichier JSON illisible.");
+  const structure = parsed?.state?.structure ?? parsed?.structure;
+  // Sans ce contrôle, un JSON quelconque donnerait un bulletin vide à la place des notes.
+  if (!Array.isArray(structure?.ues)) throw new Error("ce fichier n'est pas une sauvegarde de bulletin.");
   const specLabel = parsed?.meta?.specialization ?? parsed?.state?.structure?.specialization ?? parsed?.structure?.specialization;
-  const state = normalizeState(parsed, specKeyFromLabel(specLabel));
-  if (state.structure.maquette !== MAQUETTE) throw new Error("cette sauvegarde vient de l'ancienne maquette (année précédente).");
-  return state;
+  return normalizeState(parsed, specKeyFromLabel(specLabel));
 }

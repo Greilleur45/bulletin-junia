@@ -1,21 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { FileDown, FileUp, GraduationCap, Moon, MoreHorizontal, Pencil, Printer, QrCode, RotateCcw, Sun } from "lucide-react";
+import { FileDown, FileUp, MonitorDown, GraduationCap, Moon, MoreHorizontal, Pencil, Printer, QrCode, RotateCcw, Sun } from "lucide-react";
 import type { SpecKey } from "../types";
-import { MAQUETTE_YEAR } from "../data/structures";
+import { promptInstall, useInstall } from "../lib/install";
 import { useTheme } from "../theme/ThemeProvider";
 import { Mascot } from "./Mascot";
 
 interface Props {
   specKey: SpecKey;
   specialization: string;
+  year: string;
   onExport: () => void;
   onImport: (file: File) => void;
   onShare: () => void;
   onReset: () => void;
   onReplayTour: () => void;
+  onInstallHelp: () => void;
 }
 
-export function TopBar({ specKey, specialization, onExport, onImport, onShare, onReset, onReplayTour }: Props) {
+export function TopBar({ specKey, specialization, year, onExport, onImport, onShare, onReset, onReplayTour, onInstallHelp }: Props) {
   const { theme, toggle, mode, setMode } = useTheme();
   const fileRef = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState(false);
@@ -26,6 +28,7 @@ export function TopBar({ specKey, specialization, onExport, onImport, onShare, o
     { label: "Sauvegarder", Icon: FileDown, run: onExport },
     { label: "Imprimer", Icon: Printer, run: () => window.print() },
   ];
+  const install = useInstall();
   const run = (fn: () => void) => () => { setMenu(false); fn(); };
 
   useEffect(() => {
@@ -42,7 +45,7 @@ export function TopBar({ specKey, specialization, onExport, onImport, onShare, o
         <Mascot specKey={specKey} />
         <div>
           <div className="brand__title"><span className="brand__junia">JUNIA</span> Bulletin HEI5</div>
-          <div className="brand__sub">{specialization} · {MAQUETTE_YEAR}</div>
+          <div className="brand__sub">{specialization} · {year}</div>
         </div>
       </div>
 
@@ -64,6 +67,7 @@ export function TopBar({ specKey, specialization, onExport, onImport, onShare, o
                   <button key={label} className="menu__item menu__item--quick" onClick={run(act)}><Icon size={16} /> {label}</button>
                 ))}
                 <button className="menu__item" onClick={run(() => fileRef.current?.click())}><FileUp size={16} /> Importer une sauvegarde</button>
+                {install && <button className="menu__item" onClick={run(install === "prompt" ? promptInstall : onInstallHelp)}><MonitorDown size={16} /> Installer l'app</button>}
                 <button className="menu__item" onClick={run(() => setMode(editing ? "simple" : "advanced"))}><Pencil size={16} /> {editing ? "Terminer l'édition" : "Modifier la maquette"}</button>
                 <button className="menu__item" onClick={run(onReplayTour)}><GraduationCap size={16} /> Revoir le tutoriel</button>
                 <div className="menu__sep" />

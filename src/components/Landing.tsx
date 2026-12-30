@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, Undo2 } from "lucide-react";
 import type { SpecKey } from "../types";
 import { JuniaWordmark } from "../icons/BrandIcons";
 import { MAQUETTE_LABEL, SPEC_LABELS } from "../data/structures";
@@ -9,7 +9,7 @@ import { RobotArt } from "./intro/RobotArt";
 import { reducedMotion } from "./intro/motion";
 
 /** Premier écran : on choisit son bulletin en cliquant sur le robot ou l'avion. */
-export function Landing({ onCreate, onImport }: { onCreate: (spec: SpecKey) => void; onImport: (file: File) => void }) {
+export function Landing({ onCreate, onImport, onUndo }: { onCreate: (spec: SpecKey) => void; onImport: (file: File) => void; onUndo: (() => void) | null }) {
   const [picked, setPicked] = useState<SpecKey | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const create = useRef(onCreate); create.current = onCreate;
@@ -37,6 +37,7 @@ export function Landing({ onCreate, onImport }: { onCreate: (spec: SpecKey) => v
         ))}
       </div>
       <footer>
+        {onUndo && <button className="btn btn--primary" disabled={!!picked} onClick={onUndo}><Undo2 size={17} /> Annuler et retrouver mes notes</button>}
         <button className="btn" disabled={!!picked} onClick={() => fileRef.current?.click()}><FolderOpen size={17} /> Importer une sauvegarde</button>
         <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = ""; }} />
         <p className="muted">Tes notes restent sur cet appareil.</p>

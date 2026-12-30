@@ -10,6 +10,9 @@ import { TopBar } from "./TopBar";
 import { UeList } from "./UeList";
 import { UeDetail } from "./UeDetail";
 import { PrintDoc } from "./PrintDoc";
+import { InstallModal } from "./InstallModal";
+import { MAQUETTE_YEAR, maquetteYear } from "../data/structures";
+import { isOutdated } from "../lib/storage";
 import { ShareModal } from "./ShareModal";
 import type { ModuleActions } from "./ModuleCard";
 import { FormModal, ConfirmModal, type Field } from "./Modal";
@@ -30,6 +33,7 @@ export function Dashboard({ api, onImport, onReset, onReplayTour }: Props) {
   useIdle();
   const { ueId, modId, open, close } = useOpenUe();
   const [share, setShare] = useState(false);
+  const [install, setInstall] = useState(false);
   const [form, setForm] = useState<FormState>(null);
   const [confirm, setConfirm] = useState<ConfirmState>(null);
 
@@ -68,15 +72,22 @@ export function Dashboard({ api, onImport, onReset, onReplayTour }: Props) {
     submit: (v) => { api.setTarget(ue.id, parseGrade(v.goal)); closeForm(); } }); };
 
   const requestReset = () => setConfirm({ title: "Réinitialiser le bulletin", danger: true,
-    message: "Toutes tes notes sont effacées et tu choisis à nouveau ta spécialité.",
+    message: "Tes notes sont effacées et tu choisis à nouveau ta spécialité. Tu peux annuler tant que tu n'as pas choisi.",
     confirm: () => { history.replaceState(null, ""); onReset(); } });
 
   return (
     <div className="app-shell">
-      <TopBar specKey={state.specKey} specialization={state.structure.specialization} onExport={api.exportNow} onImport={onImport}
-        onShare={() => setShare(true)} onReset={requestReset} onReplayTour={onReplayTour} />
+      <TopBar specKey={state.specKey} specialization={state.structure.specialization} year={maquetteYear(state.structure.maquette)} onExport={api.exportNow} onImport={onImport}
+        onShare={() => setShare(true)} onReset={requestReset} onReplayTour={onReplayTour} onInstallHelp={() => setInstall(true)} />
 
       <main className="content">
+        {isOutdated(state) && (
+          <div className="notice">
+            <span>Ce bulletin suit une autre maquette que celle de {MAQUETTE_YEAR}. Tes notes sont intactes. Sauvegarde-le avant d'en commencer un nouveau.</span>
+            <button className="btn btn--mini" onClick={api.exportNow}>Sauvegarder</button>
+            <button className="btn btn--mini" onClick={requestReset}>Nouveau bulletin</button>
+          </div>
+        )}
         {mode === "advanced" && (
           <div className="edit-banner">
             <Pencil size={16} />
@@ -91,6 +102,7 @@ export function Dashboard({ api, onImport, onReset, onReplayTour }: Props) {
 
       <FormModal open={!!form} title={form?.title ?? ""} fields={form?.fields ?? []} onSubmit={(v) => form?.submit(v)} onClose={closeForm} />
       <ConfirmModal open={!!confirm} title={confirm?.title ?? ""} message={confirm?.message ?? ""} danger={confirm?.danger} onConfirm={() => confirm?.confirm()} onClose={() => setConfirm(null)} />
+      <InstallModal open={install} onClose={() => setInstall(false)} onExport={api.exportNow} />
       <ShareModal open={share} state={state} onClose={() => setShare(false)} onExport={api.exportNow} />
       <PrintDoc state={state} />
     </div>

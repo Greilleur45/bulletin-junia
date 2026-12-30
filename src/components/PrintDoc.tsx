@@ -1,5 +1,5 @@
 import type { BulletinState, Verdict } from "../types";
-import { MAQUETTE_LABEL } from "../data/structures";
+import { maquetteYear } from "../data/structures";
 import { coeffOf, ectsSummary, globalAverage, isPassed, moduleAverage, ueStatus } from "../lib/calc";
 import { fmtCoeff, fmtGrade } from "../lib/format";
 
@@ -21,7 +21,7 @@ export function PrintDoc({ state }: { state: BulletinState }) {
       <header className="print-band">
         <div>
           <div className="print-brand">JUNIA <span>HEI</span></div>
-          <div className="print-sub">Bulletin de suivi · {MAQUETTE_LABEL}</div>
+          <div className="print-sub">Bulletin de suivi · {maquetteYear(state.structure.maquette)}</div>
         </div>
         <div className="print-spec">{state.structure.specialization}<br /><span>édité le {today}</span></div>
       </header>

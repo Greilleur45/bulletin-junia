@@ -178,3 +178,22 @@ export function coeffWarning(coeffSum: number): boolean {
 export function side(grade: number | null | undefined): string {
   return typeof grade !== "number" ? "" : grade >= PASS_MARK ? "is-ok" : "is-bad";
 }
+
+/** Rattrapages proposés d'office : les épreuves notées sous 10. */
+export function defaultRetakes(state: BulletinState, ue: Ue): string[] {
+  return ue.modules.flatMap((m) => m.assessments)
+    .filter((a) => coeffOf(state, a) > 0 && typeof state.grades[a.id] === "number" && state.grades[a.id] < PASS_MARK)
+    .map((a) => a.id);
+}
+
+/**
+ * Note minimum aux épreuves repassées pour valider l'UE (10). La note de rattrapage
+ * remplace l'ancienne : l'épreuve redevient à passer. Celles sans note comptent aussi.
+ */
+export function retakePlan(state: BulletinState, ue: Ue, ids: string[]): { count: number; min: number | null; outOfReach: boolean; best: number | null } {
+  const grades = { ...state.grades }, targets = { ...state.targets };
+  ids.forEach((id) => delete grades[id]);
+  delete targets[ue.id];
+  const st = ueStatus({ ...state, grades, targets }, ue);
+  return { count: st.totalAssessments - st.filled, min: st.minNeeded, outOfReach: st.goalOutOfReach, best: st.bestCase };
+}

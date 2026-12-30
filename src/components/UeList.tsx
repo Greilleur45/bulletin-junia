@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronRight, Search, X } from "lucide-react";
 import type { BulletinState, Ue, UeStatus } from "../types";
-import { ectsSummary, globalAverage, isPassed, moduleAverage, PASS_MARK, splitUeName, side, ueGroup, ueStatus, type UeGroup } from "../lib/calc";
+import { defaultRetakes, ectsSummary, globalAverage, isPassed, moduleAverage, PASS_MARK, retakePlan, splitUeName, side, ueGroup, ueStatus, type UeGroup } from "../lib/calc";
 import { fmtCoeff, fmtGrade } from "../lib/format";
 import { ueTransition } from "../hooks/useOpenUe";
 import { GradeTile } from "./GradeTile";
@@ -15,16 +15,20 @@ const GROUPS: { id: UeGroup; label: string }[] = [
   { id: "empty", label: "Sans note" },
 ];
 
-function need(st: UeStatus): string | null {
+function need(state: BulletinState, ue: Ue, st: UeStatus): string | null {
+  if (ueGroup(st) === "retake") {
+    const plan = retakePlan(state, ue, defaultRetakes(state, ue));
+    return plan.min == null || plan.outOfReach ? null : `rattrape à ${fmtGrade(plan.min)}`;
+  }
   const custom = st.goal > PASS_MARK;
   if (st.verdict !== "inProgress" && !(st.verdict === "secured" && custom)) return null;
   if (st.goalOutOfReach) return `objectif ${fmtCoeff(st.goal)} hors d'atteinte`;
   return `vise ${fmtGrade(st.minNeeded)}${custom ? ` pour ${fmtCoeff(st.goal)}` : ""}`;
 }
 
-function UeRow({ ue, st, onOpen }: { ue: Ue; st: UeStatus; onOpen: (id: string) => void }) {
+function UeRow({ state, ue, st, onOpen }: { state: BulletinState; ue: Ue; st: UeStatus; onOpen: (id: string) => void }) {
   const { code, title } = splitUeName(ue);
-  const target = need(st);
+  const target = need(state, ue, st);
   const meta = [code, ue.ects ? `${ue.ects} ECTS` : "", st.filled > 0 && st.filled < st.totalAssessments ? `${st.filled}/${st.totalAssessments} notes` : ""];
   return (
     <button className="ue-row" style={ueTransition(ue.id)} onClick={() => onOpen(ue.id)}>
@@ -107,7 +111,7 @@ export function UeList({ state, onOpen }: { state: BulletinState; onOpen: (ueId:
             <section key={id} className="ue-group" style={spanVars(list.length)}>
               <h2 className="ue-group__title">{label} <span className="mono">{list.length}</span></h2>
               <div className="ue-group__rows">
-                {list.map(({ ue, st }) => <UeRow key={ue.id} ue={ue} st={st} onOpen={onOpen} />)}
+                {list.map(({ ue, st }) => <UeRow key={ue.id} state={state} ue={ue} st={st} onOpen={onOpen} />)}
               </div>
             </section>
           );
