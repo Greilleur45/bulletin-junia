@@ -1232,3 +1232,39 @@ input:focus {
 .assessment {
   align-items: center;
 }
+
+/* ---------- Recherche ---------- */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search > svg {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search input[type="text"] {
+  height: 46px;
+  padding: 0 46px 0 42px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+.search .btn {
+  position: absolute;
+  right: 4px;
+}
+.ue-row__mods {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.ue-row__in {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-deep);
+}
+.module.is-target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}

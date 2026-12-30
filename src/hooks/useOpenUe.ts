@@ -1,27 +1,34 @@
 import { useCallback, useEffect, useState } from "react";
 
-const current = (): string | null => (history.state?.ue as string | undefined) ?? null;
+interface Place { ue: string | null; mod: string | null }
+const current = (): Place => ({ ue: history.state?.ue ?? null, mod: history.state?.mod ?? null });
+
+/** Id HTML de la carte d'une matière, cible du défilement depuis la recherche. */
+export const moduleDomId = (modId: string) => `mod-${modId}`;
 
 /**
  * UE ouverte, portée par l'historique du navigateur : le bouton Retour du
  * téléphone ramène à la liste au lieu de quitter l'app.
  */
 export function useOpenUe() {
-  const [ueId, setUeId] = useState<string | null>(current);
+  const [place, setPlace] = useState<Place>(current);
 
   useEffect(() => {
-    const onPop = () => setUeId(current());
+    const onPop = () => setPlace(current());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
-  useEffect(() => { window.scrollTo(0, 0); }, [ueId]);
+  useEffect(() => {
+    const target = place.mod && document.getElementById(moduleDomId(place.mod));
+    if (target) target.scrollIntoView({ block: "center" }); else window.scrollTo(0, 0);
+  }, [place]);
 
-  const open = useCallback((id: string) => {
+  const open = useCallback((ue: string, mod: string | null = null) => {
     // D'une UE à l'autre on remplace l'entrée : Retour mène toujours à la liste.
-    if (current()) history.replaceState({ ue: id }, ""); else history.pushState({ ue: id }, "");
-    setUeId(id);
+    if (current().ue) history.replaceState({ ue, mod }, ""); else history.pushState({ ue, mod }, "");
+    setPlace({ ue, mod });
   }, []);
-  const close = useCallback(() => { if (current()) history.back(); else setUeId(null); }, []);
+  const close = useCallback(() => { if (current().ue) history.back(); else setPlace({ ue: null, mod: null }); }, []);
 
-  return { ueId, open, close };
+  return { ueId: place.ue, modId: place.mod, open, close };
 }

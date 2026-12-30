@@ -25,6 +25,8 @@ function Verdict({ st }: { st: UeStatus }) {
 
 interface Props {
   ue: Ue;
+  /** Matière ouverte depuis la recherche. */
+  highlight: string | null;
   state: BulletinState;
   actions: ModuleActions;
   onBack: () => void;
@@ -33,7 +35,7 @@ interface Props {
   onAddModule: () => void;
 }
 
-export function UeDetail({ ue, state, actions, onBack, onOpen, onEditTarget, onAddModule }: Props) {
+export function UeDetail({ ue, highlight, state, actions, onBack, onOpen, onEditTarget, onAddModule }: Props) {
   const st = ueStatus(state, ue);
   const { code, title } = splitUeName(ue);
   const min = st.goalOutOfReach || (st.verdict === "secured" && st.goal <= PASS_MARK) ? null : st.minNeeded;
@@ -71,7 +73,7 @@ export function UeDetail({ ue, state, actions, onBack, onOpen, onEditTarget, onA
         )}
       </header>
 
-      {ue.modules.map((m) => <ModuleCard key={m.id} ue={ue} mod={m} state={state} actions={actions} min={min} />)}
+      {ue.modules.map((m) => <ModuleCard key={m.id} ue={ue} mod={m} state={state} actions={actions} min={min} highlight={m.id === highlight} />)}
       <Simulator key={ue.id} state={state} ue={ue} />
     </>
   );

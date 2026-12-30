@@ -1,7 +1,9 @@
-import { ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight, Search, X } from "lucide-react";
 import type { BulletinState, Ue, UeStatus } from "../types";
-import { ectsSummary, globalAverage, isPassed, PASS_MARK, splitUeName, ueGroup, ueStatus, type UeGroup } from "../lib/calc";
+import { ectsSummary, globalAverage, isPassed, moduleAverage, PASS_MARK, splitUeName, ueGroup, ueStatus, type UeGroup } from "../lib/calc";
 import { fmtCoeff, fmtGrade } from "../lib/format";
+import { searchModules } from "../lib/search";
 
 const GROUPS: { id: UeGroup; label: string }[] = [
   { id: "retake", label: "Rattrapage" },
@@ -27,6 +29,7 @@ function UeRow({ ue, st, onOpen }: { ue: Ue; st: UeStatus; onOpen: (id: string) 
       <span className="ue-row__main">
         <span className="ue-row__title">{title}</span>
         <span className="ue-row__meta">{meta.filter(Boolean).join(" · ")}</span>
+        <span className="ue-row__mods">{ue.modules.map((m) => m.name).join(", ")}</span>
       </span>
       <span className="ue-row__nums mono">
         <span className="ue-row__avg">{fmtGrade(st.avg)}</span>
@@ -37,8 +40,35 @@ function UeRow({ ue, st, onOpen }: { ue: Ue; st: UeStatus; onOpen: (id: string) 
   );
 }
 
+/** Résultats : une ligne par matière, avec l'UE à laquelle elle appartient. */
+function Results({ state, query, onOpen }: { state: BulletinState; query: string; onOpen: (ueId: string, modId: string) => void }) {
+  const hits = searchModules(state, query);
+  return (
+    <section className="ue-group ue-group--ongoing">
+      <h2 className="ue-group__title" role="status">{hits.length === 0 ? "Aucune matière trouvée" : <>Matières <span className="mono">{hits.length}</span></>}</h2>
+      {hits.length > 0 && (
+        <div className="ue-group__rows">
+          {hits.map(({ ue, mod }) => (
+            <button key={mod.id} className="ue-row" onClick={() => onOpen(ue.id, mod.id)}>
+              <span className="ue-row__main">
+                <span className="ue-row__title">{mod.name}</span>
+                <span className="ue-row__in">{ue.name}</span>
+                <span className="ue-row__meta">{[mod.code, mod.teacher].filter(Boolean).join(" · ")}</span>
+              </span>
+              <span className="ue-row__nums mono"><span className="ue-row__avg">{fmtGrade(moduleAverage(state, mod))}</span></span>
+              <ChevronRight size={16} className="ue-row__go" aria-hidden />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** Accueil : chaque UE apparaît une seule fois, rangée par ce qu'elle demande. */
-export function UeList({ state, onOpen }: { state: BulletinState; onOpen: (id: string) => void }) {
+export function UeList({ state, onOpen }: { state: BulletinState; onOpen: (ueId: string, modId?: string) => void }) {
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
   const rows = state.structure.ues.map((ue) => ({ ue, st: ueStatus(state, ue) }));
   const counted = rows.filter((r) => r.st.totalW > 0);
   const passed = counted.filter((r) => isPassed(r.st.verdict)).length;
@@ -52,7 +82,15 @@ export function UeList({ state, onOpen }: { state: BulletinState; onOpen: (id: s
         <div><strong className="mono">{fmtGrade(globalAverage(state))}</strong><span>Moyenne générale</span></div>
       </section>
 
-      {GROUPS.map(({ id, label }) => {
+      <div className="search" role="search">
+        <Search size={17} aria-hidden />
+        <input type="text" inputMode="search" enterKeyHint="search" placeholder="Matière, prof ou UE…" aria-label="Chercher une matière, un prof ou une UE"
+          value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setQuery(""); if (e.key === "Enter") e.currentTarget.blur(); }} />
+        {searching && <button className="btn btn--ghost btn--icon" aria-label="Effacer la recherche" onClick={() => setQuery("")}><X size={16} /></button>}
+      </div>
+      {searching && <Results state={state} query={query} onOpen={onOpen} />}
+
+      {!searching && GROUPS.map(({ id, label }) => {
         const list = rows.filter((r) => ueGroup(r.st) === id);
         if (list.length === 0) return null;
         if (id === "watch" || id === "ongoing") list.sort((a, b) => (b.st.minNeeded ?? 0) - (a.st.minNeeded ?? 0));

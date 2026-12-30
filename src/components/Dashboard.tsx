@@ -26,7 +26,7 @@ interface Props {
 export function Dashboard({ api, onImport, onReset, onReplayTour }: Props) {
   const { state } = api;
   const { mode, setMode } = useTheme();
-  const { ueId, open, close } = useOpenUe();
+  const { ueId, modId, open, close } = useOpenUe();
   const [share, setShare] = useState(false);
   const [form, setForm] = useState<FormState>(null);
   const [confirm, setConfirm] = useState<ConfirmState>(null);
@@ -83,7 +83,7 @@ export function Dashboard({ api, onImport, onReset, onReplayTour }: Props) {
           </div>
         )}
         {ue
-          ? <UeDetail ue={ue} state={state} actions={actions} onBack={close} onOpen={open} onEditTarget={editTarget} onAddModule={addModule} />
+          ? <UeDetail ue={ue} highlight={modId} state={state} actions={actions} onBack={close} onOpen={open} onEditTarget={editTarget} onAddModule={addModule} />
           : <UeList state={state} onOpen={open} />}
       </main>
 

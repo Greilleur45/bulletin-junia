@@ -2,6 +2,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import type { Assessment, BulletinState, Module, Ue } from "../types";
 import { coeffOf, moduleAverage } from "../lib/calc";
 import { fmtCoeff, fmtGrade } from "../lib/format";
+import { moduleDomId } from "../hooks/useOpenUe";
 import { KindChip } from "./KindChip";
 import { NumInput } from "./NumInput";
 
@@ -22,6 +23,7 @@ interface Props {
   actions: ModuleActions;
   /** Note minimum sur chaque épreuve restante, null si rien à viser. */
   min: number | null;
+  highlight?: boolean;
 }
 
 function AssessmentRow({ ue, mod, a, state, actions, min }: Props & { a: Assessment }) {
@@ -47,11 +49,11 @@ function AssessmentRow({ ue, mod, a, state, actions, min }: Props & { a: Assessm
   );
 }
 
-export function ModuleCard({ ue, mod, state, actions, min }: Props) {
+export function ModuleCard({ ue, mod, state, actions, min, highlight }: Props) {
   // Avec une seule note, la moyenne du module ne ferait que la répéter.
   const graded = mod.assessments.filter((a) => typeof state.grades[a.id] === "number" && coeffOf(state, a) > 0).length;
   return (
-    <section className="glass module">
+    <section id={moduleDomId(mod.id)} className={`glass module${highlight ? " is-target" : ""}`}>
       <div className="module__head">
         <div>
           <h2 className="module__name">{mod.name}</h2>
