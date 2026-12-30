@@ -87,7 +87,7 @@
 }
 .is-talk .guide__bubble { animation: bubble 0.35s var(--ease) both; }
 .is-in .guide__bubble, .is-out .guide__bubble { visibility: hidden; }
-.guide__bubble.has-robot::before {
+.guide__bubble::before {
   content: ""; position: absolute; left: -9px; top: calc(50% - 12px); width: 24px; height: 24px;
   border-radius: 5px; background: inherit; transform: rotate(45deg);
 }
@@ -99,7 +99,67 @@
 @media (max-width: 640px) {
   .guide { flex-direction: column-reverse; gap: 22px; }
   .guide__bubble { transform-origin: 50% 100%; }
-  .guide__bubble.has-robot::before { left: calc(50% - 12px); top: auto; bottom: -9px; }
+  .guide__bubble::before { left: calc(50% - 12px); top: auto; bottom: -9px; }
+}
+
+/* Avion guide : il se pose sous la bulle, puis redécolle. */
+.guide--aero { flex-direction: column-reverse; gap: 26px; overflow: hidden; }
+.guide--aero .guide__bubble { transform-origin: 50% 100%; }
+.guide--aero .guide__bubble::before { left: calc(50% - 12px); top: auto; bottom: -9px; }
+.guide__runway { position: relative; display: grid; justify-items: center; width: min(620px, 100%); }
+.guide__runway::after {
+  content: ""; width: 100%; height: 12px; border-radius: 6px;
+  background: repeating-linear-gradient(90deg, #f6f3ff 0 26px, transparent 26px 50px) 0 50% / 100% 3px no-repeat, #6d6780;
+}
+.is-in .guide__runway::after { animation: runway 0.5s 0.15s var(--ease) both; }
+@keyframes runway { from { transform: scaleX(0); } }
+.guide__plane { width: clamp(220px, 30vw, 330px); margin-bottom: -2px; transform-origin: 45% 92%; position: relative; z-index: 1; }
+.is-in .guide__plane { animation: plane-land 1.75s both; }
+.is-talk .guide__plane { animation: rumble 0.14s linear infinite; }
+.is-out .guide__plane { animation: plane-leave 1.1s both; }
+.is-out .plane__gear { transform: translateY(-34px); opacity: 0; transition-delay: 0.55s; }
+.is-out .guide__runway::after { opacity: 0; transition: opacity 0.3s 0.5s; }
+@keyframes plane-land {
+  0% { transform: translate(-85vw, -50vh) rotate(13deg) scale(0.7); animation-timing-function: cubic-bezier(0.3, 0.4, 0.6, 1); }
+  52% { transform: translate(-17vw, -10px) rotate(-8deg); animation-timing-function: linear; }
+  60% { transform: translate(-12vw, 0) rotate(-6deg); animation-timing-function: ease-out; }
+  100% { transform: none; }
+}
+@keyframes plane-leave {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  45% { transform: translate(14vw, 0); animation-timing-function: cubic-bezier(0.3, 0.3, 0.7, 0.8); }
+  100% { transform: translate(105vw, -60vh) rotate(-22deg); }
+}
+.guide__touch { position: absolute; bottom: 4px; width: 30px; height: 30px; border-radius: 50%; background: #e9e2f2; opacity: 0; }
+.is-in .guide__touch { animation: touch 0.8s ease-out both; }
+@keyframes touch { 0% { opacity: 0; transform: scale(0.3); } 15% { opacity: 0.8; } 100% { opacity: 0; transform: translate(-50px, -26px) scale(2.2); } }
+
+/* ---------- Mascotte de l'en-tête ---------- */
+.mascot {
+  flex-shrink: 0; display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
+  border: 0; border-radius: 13px; background: #fff; cursor: pointer; transition: transform 0.15s var(--ease);
+}
+.mascot--aero { width: 62px; }
+.mascot:active { transform: scale(0.9); }
+.mascot:focus-visible { outline: 3px solid var(--orange-2); outline-offset: 2px; }
+.mascot__art { display: block; width: 27px; animation: mascot-idle 1.7s ease-in-out infinite alternate; }
+.mascot--aero .mascot__art { width: 54px; }
+.mascot:hover .robot__arm { animation: wave 0.5s ease-in-out infinite; }
+@keyframes mascot-idle { from { transform: translateY(-1.5px) rotate(-2deg); } to { transform: translateY(1.5px) rotate(2deg); } }
+.mascot--meca.is-trick .mascot__art { animation: trick-robot 1.3s both; }
+.mascot--aero.is-trick .mascot__art { animation: trick-plane 1.9s both; }
+@keyframes trick-robot {
+  15% { transform: translateY(4px) scale(1.12, 0.85); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  45% { transform: translateY(-110px) scale(0.9, 1.15); animation-timing-function: step-end; }
+  55% { transform: translateY(-110px) rotate(360deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  85% { transform: translateY(4px) rotate(360deg) scale(1.06, 0.92); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes trick-plane {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5); }
+  55% { transform: translateX(105vw) rotate(-3deg); animation-timing-function: step-end; }
+  56% { transform: translateX(-130px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  100% { transform: none; }
 }
 
 /* ---------- Décollage ---------- */
@@ -125,5 +185,6 @@
 .takeoff__skip { position: absolute; z-index: 2; right: 16px; bottom: 16px; background: var(--surface-solid); }
 
 @media (prefers-reduced-motion: reduce) {
-  .robot *, .choice .robot, .choice .plane, .guide__hover, .guide__smoke { animation: none !important; }
+  .robot *, .choice .robot, .choice .plane, .guide__hover, .guide__smoke, .guide__plane, .mascot__art { animation: none !important; }
 }
+:root[data-theme="dark"] .guide__bubble { background: #30264f; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 50px rgba(0, 0, 0, 0.5); }

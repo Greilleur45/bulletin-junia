@@ -13,7 +13,7 @@ export function PlaneArt() {
       </defs>
       <g className="plane__gear">
         <path d="M186 112v38M340 110v40" stroke="#4a4468" strokeWidth="7" />
-        {[176, 198, 340].map((x) => <g key={x}><circle cx={x} cy="157" r="13" fill="#1d1530" /><circle cx={x} cy="157" r="5" fill="#a9a4c4" /></g>)}
+        {[176, 198, 340].map((x) => <g key={x}><circle cx={x} cy="157" r="12" fill="#1d1530" stroke="#8d85ad" strokeWidth="2.5" /><circle cx={x} cy="157" r="5" fill="#a9a4c4" /></g>)}
       </g>
       <path d="M38 72L12 10Q10 4 17 4h26q6 0 9 5l46 52z" fill={blue} />
       <g clipPath={`url(#${id}c)`}>

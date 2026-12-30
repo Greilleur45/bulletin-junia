@@ -3,6 +3,7 @@ import { ChevronRight, Search, X } from "lucide-react";
 import type { BulletinState, Ue, UeStatus } from "../types";
 import { ectsSummary, globalAverage, isPassed, moduleAverage, PASS_MARK, splitUeName, side, ueGroup, ueStatus, type UeGroup } from "../lib/calc";
 import { fmtCoeff, fmtGrade } from "../lib/format";
+import { ueTransition } from "../hooks/useOpenUe";
 import { GradeTile } from "./GradeTile";
 import { searchModules } from "../lib/search";
 
@@ -26,7 +27,7 @@ function UeRow({ ue, st, onOpen }: { ue: Ue; st: UeStatus; onOpen: (id: string) 
   const target = need(st);
   const meta = [code, ue.ects ? `${ue.ects} ECTS` : "", st.filled > 0 && st.filled < st.totalAssessments ? `${st.filled}/${st.totalAssessments} notes` : ""];
   return (
-    <button className="ue-row" onClick={() => onOpen(ue.id)}>
+    <button className="ue-row" style={ueTransition(ue.id)} onClick={() => onOpen(ue.id)}>
       <span className="ue-row__main">
         <span className="ue-row__title">{title}</span>
         <span className="ue-row__meta">{meta.filter(Boolean).join(" · ")}</span>
@@ -41,11 +42,14 @@ function UeRow({ ue, st, onOpen }: { ue: Ue; st: UeStatus; onOpen: (id: string) 
   );
 }
 
+/** Largeur d'un groupe sur grand écran : autant de colonnes que de cartes, dans la limite de la grille. */
+const spanVars = (n: number) => ({ "--n2": Math.max(1, Math.min(n, 2)), "--n3": Math.max(1, Math.min(n, 3)) }) as React.CSSProperties;
+
 /** Résultats : une ligne par matière, avec l'UE à laquelle elle appartient. */
 function Results({ state, query, onOpen }: { state: BulletinState; query: string; onOpen: (ueId: string, modId: string) => void }) {
   const hits = searchModules(state, query);
   return (
-    <section className="ue-group ue-group--ongoing">
+    <section className="ue-group" style={spanVars(hits.length)}>
       <h2 className="ue-group__title" role="status">{hits.length === 0 ? "Aucune matière trouvée" : <>Matières <span className="mono">{hits.length}</span></>}</h2>
       {hits.length > 0 && (
         <div className="ue-group__rows">
@@ -77,33 +81,38 @@ export function UeList({ state, onOpen }: { state: BulletinState; onOpen: (ueId:
 
   return (
     <>
-      <section className="summary" aria-label="Résumé">
-        <div><strong className="mono">{passed}<small>/{counted.length}</small></strong><span>UE validées</span></div>
-        {ects.total > 0 && <div><strong className="mono">{ects.earned}<small>/{ects.total}</small></strong><span>ECTS acquis</span></div>}
-        <div><strong className="mono">{fmtGrade(globalAverage(state))}</strong><span>Moyenne générale</span></div>
-      </section>
+      <div className="home-head">
+        <section className="summary" aria-label="Résumé">
+          <div><strong key={passed} className="mono tick">{passed}<small>/{counted.length}</small></strong><span>UE validées</span></div>
+          {ects.total > 0 && <div><strong key={ects.earned} className="mono tick">{ects.earned}<small>/{ects.total}</small></strong><span>ECTS acquis</span></div>}
+          <div><strong className="mono">{fmtGrade(globalAverage(state))}</strong><span>Moyenne générale</span></div>
+        </section>
 
-      <div className="search" role="search">
-        <Search size={17} aria-hidden />
-        <input type="text" inputMode="search" enterKeyHint="search" placeholder="Matière, prof ou UE…" aria-label="Chercher une matière, un prof ou une UE"
-          value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setQuery(""); if (e.key === "Enter") e.currentTarget.blur(); }} />
-        {searching && <button className="btn btn--ghost btn--icon" aria-label="Effacer la recherche" onClick={() => setQuery("")}><X size={16} /></button>}
+        <div className="search" role="search">
+          <Search size={17} aria-hidden />
+          <input type="text" inputMode="search" enterKeyHint="search" placeholder="Matière, prof ou UE…" aria-label="Chercher une matière, un prof ou une UE"
+            value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setQuery(""); if (e.key === "Enter") e.currentTarget.blur(); }} />
+          {searching && <button className="btn btn--ghost btn--icon" aria-label="Effacer la recherche" onClick={() => setQuery("")}><X size={16} /></button>}
+        </div>
       </div>
-      {searching && <Results state={state} query={query} onOpen={onOpen} />}
 
-      {!searching && GROUPS.map(({ id, label }) => {
-        const list = rows.filter((r) => ueGroup(r.st) === id);
-        if (list.length === 0) return null;
-        if (id === "watch" || id === "ongoing") list.sort((a, b) => (b.st.minNeeded ?? 0) - (a.st.minNeeded ?? 0));
-        return (
-          <section key={id} className={`ue-group ue-group--${id}`}>
-            <h2 className="ue-group__title">{label} <span className="mono">{list.length}</span></h2>
-            <div className="ue-group__rows">
-              {list.map(({ ue, st }) => <UeRow key={ue.id} ue={ue} st={st} onOpen={onOpen} />)}
-            </div>
-          </section>
-        );
-      })}
+      <div className="ue-groups">
+        {searching && <Results state={state} query={query} onOpen={onOpen} />}
+
+        {!searching && GROUPS.map(({ id, label }) => {
+          const list = rows.filter((r) => ueGroup(r.st) === id);
+          if (list.length === 0) return null;
+          if (id === "watch" || id === "ongoing") list.sort((a, b) => (b.st.minNeeded ?? 0) - (a.st.minNeeded ?? 0));
+          return (
+            <section key={id} className="ue-group" style={spanVars(list.length)}>
+              <h2 className="ue-group__title">{label} <span className="mono">{list.length}</span></h2>
+              <div className="ue-group__rows">
+                {list.map(({ ue, st }) => <UeRow key={ue.id} ue={ue} st={st} onOpen={onOpen} />)}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </>
   );
 }

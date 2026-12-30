@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { reducedMotion } from "./motion";
+import type { SpecKey } from "../../types";
+import { PlaneArt } from "./PlaneArt";
 import { RobotArt } from "./RobotArt";
 
 const STEPS = [
@@ -9,9 +11,12 @@ const STEPS = [
   { title: "Le reste est dans le menu ⋯", text: "Transfert vers ton téléphone, sauvegarde, impression en PDF, et correction d'un coefficient s'il a changé." },
 ];
 
-/** Tutoriel. Avec le robot : il arrive en jetpack, présente les étapes et repart. */
-export function Guide({ robot, onClose }: { robot: boolean; onClose: () => void }) {
-  const animated = robot && !reducedMotion();
+/** Durées d'arrivée et de départ, accordées à intro.css. */
+const TIMES = { meca: { in: 1250, out: 800 }, aero: { in: 1750, out: 1100 } };
+
+/** Tutoriel : le robot arrive en jetpack, ou l'avion se pose sous la bulle, puis repart à la fin. */
+export function Guide({ specKey, onClose }: { specKey: SpecKey; onClose: () => void }) {
+  const animated = !reducedMotion();
   const [phase, setPhase] = useState<"in" | "talk" | "out">(animated ? "in" : "talk");
   const [i, setI] = useState(0);
   const main = useRef<HTMLButtonElement>(null);
@@ -20,9 +25,9 @@ export function Guide({ robot, onClose }: { robot: boolean; onClose: () => void 
 
   useEffect(() => {
     if (phase === "talk") { main.current?.focus({ preventScroll: true }); return; }
-    const t = setTimeout(() => (phase === "in" ? setPhase("talk") : close.current()), phase === "in" ? 1250 : 800);
+    const t = setTimeout(() => (phase === "in" ? setPhase("talk") : close.current()), TIMES[specKey][phase]);
     return () => clearTimeout(t);
-  }, [phase]);
+  }, [phase, specKey]);
   const leave = () => (animated ? setPhase("out") : onClose());
 
   useEffect(() => {
@@ -32,17 +37,22 @@ export function Guide({ robot, onClose }: { robot: boolean; onClose: () => void 
   });
 
   return (
-    <div className={`guide is-${phase}`}>
-      {robot && (
+    <div className={`guide guide--${specKey} is-${phase}`}>
+      {specKey === "meca" ? (
         <div className="guide__robot">
           <div className="guide__hover">
-            <RobotArt />
+            <RobotArt key={i} />
             {[0, 1, 2, 3, 4, 5].map((k) => <span key={k} className="guide__smoke" style={{ left: k % 2 ? "74%" : "26%", animationDelay: `${k * -0.2}s` }} />)}
           </div>
         </div>
+      ) : (
+        <div className="guide__runway">
+          <div className="guide__plane"><PlaneArt /></div>
+          {[0, 1, 2, 3].map((k) => <span key={k} className="guide__touch" style={{ left: `${20 + k * 5}%`, animationDelay: `${0.95 + k * 0.06}s` }} />)}
+        </div>
       )}
       {/* Toujours présente, pour que le robot ne se décale pas quand elle s'affiche. */}
-      <div className={`guide__bubble${robot ? " has-robot" : ""}`} role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div className="guide__bubble" role="dialog" aria-modal="true" aria-labelledby="guide-title">
         <div key={i} className="guide__step" aria-live="polite">
           <h2 id="guide-title">{STEPS[i].title}</h2>
           <p>{STEPS[i].text}</p>

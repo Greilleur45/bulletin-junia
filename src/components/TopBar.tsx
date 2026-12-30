@@ -3,7 +3,7 @@ import { FileDown, FileUp, GraduationCap, Moon, MoreHorizontal, Pencil, Printer,
 import type { SpecKey } from "../types";
 import { MAQUETTE_YEAR } from "../data/structures";
 import { useTheme } from "../theme/ThemeProvider";
-import { JetIcon, RobotIcon } from "../icons/BrandIcons";
+import { Mascot } from "./Mascot";
 
 interface Props {
   specKey: SpecKey;
@@ -20,7 +20,6 @@ export function TopBar({ specKey, specialization, onExport, onImport, onShare, o
   const fileRef = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState(false);
   const editing = mode === "advanced";
-  const Icon = specKey === "aero" ? JetIcon : RobotIcon;
   const run = (fn: () => void) => () => { setMenu(false); fn(); };
 
   useEffect(() => {
@@ -33,7 +32,7 @@ export function TopBar({ specKey, specialization, onExport, onImport, onShare, o
   return (
     <header className="topbar">
       <div className="brand">
-        <div className="brand__logo"><Icon size={30} interactive={false} /></div>
+        <Mascot specKey={specKey} />
         <div>
           <div className="brand__title"><span className="brand__junia">JUNIA</span> Bulletin HEI5</div>
           <div className="brand__sub">{specialization} · {MAQUETTE_YEAR}</div>

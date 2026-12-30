@@ -42,7 +42,7 @@ function AssessmentRow({ ue, mod, a, state, actions, min }: Props & { a: Assessm
         </span>
       </div>
       {min != null && coeff > 0 && typeof state.grades[a.id] !== "number" && (
-        <span className="assessment__min">min. <strong className="mono">{fmtGrade(min)}</strong></span>
+        <span className="assessment__min">min. <strong key={min} className="mono tick">{fmtGrade(min)}</strong></span>
       )}
       <NumInput live value={state.grades[a.id]} className={`input-note ${side(state.grades[a.id])}`} placeholder="—" ariaLabel={`Note de ${mod.name}, ${a.name}`} onCommit={(v) => actions.setGrade(a.id, v)} />
     </div>

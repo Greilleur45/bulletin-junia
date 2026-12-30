@@ -1,7 +1,9 @@
+import { useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, Plus, Target } from "lucide-react";
 import type { BulletinState, Ue, UeStatus } from "../types";
 import { coeffWarning, PASS_MARK, splitUeName, ueStatus } from "../lib/calc";
 import { fmtCoeff, fmtGrade } from "../lib/format";
+import { ueTransition } from "../hooks/useOpenUe";
 import { GradeTile } from "./GradeTile";
 import { ModuleCard, type ModuleActions } from "./ModuleCard";
 import { Simulator } from "./Simulator";
@@ -30,6 +32,12 @@ function Verdict({ st }: { st: UeStatus }) {
     case "impossible": return <>10 n'est plus atteignable (au mieux {fmtGrade(st.bestCase)}) : rattrapage à prévoir.</>;
     default: return st.totalW > 0 ? towardsGoal : <>Cette UE ne compte pas dans la moyenne.</>;
   }
+}
+
+/** Disposition fixée à l'ouverture de l'UE : saisir la dernière note ne déplace pas les cartes. */
+function Columns({ split, children }: { split: boolean; children: ReactNode }) {
+  const [initial] = useState(split);
+  return <div className={`ue-cols${initial || split ? " ue-cols--split" : ""}`}>{children}</div>;
 }
 
 interface Props {
@@ -62,7 +70,7 @@ export function UeDetail({ ue, highlight, state, actions, onBack, onOpen, onEdit
         </span>
       </nav>
 
-      <header className="glass ue-header">
+      <header className="glass ue-header" style={ueTransition(ue.id)}>
         <div className="ue-header__body">
           <div className="ue-row__meta">{[code, ue.ects ? `${ue.ects} ECTS` : ""].filter(Boolean).join(" · ")}</div>
           <h1>{title}</h1>
@@ -80,8 +88,12 @@ export function UeDetail({ ue, highlight, state, actions, onBack, onOpen, onEdit
         <GradeTile key={ue.id} st={st} large />
       </header>
 
-      {ue.modules.map((m) => <ModuleCard key={m.id} ue={ue} mod={m} state={state} actions={actions} min={min} highlight={m.id === highlight} />)}
-      <Simulator key={ue.id} state={state} ue={ue} />
+      <Columns key={ue.id} split={st.filled < st.totalAssessments}>
+        <div className="ue-cols__mods">
+          {ue.modules.map((m) => <ModuleCard key={m.id} ue={ue} mod={m} state={state} actions={actions} min={min} highlight={m.id === highlight} />)}
+        </div>
+        <Simulator state={state} ue={ue} />
+      </Columns>
     </>
   );
 }
