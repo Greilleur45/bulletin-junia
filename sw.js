@@ -14,7 +14,9 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const { request } = e;
   if (request.method !== "GET" || !request.url.startsWith(self.registration.scope)) return;
-  const key = request.mode === "navigate" ? "./" : request;
+  // Seule la page du site remplace la copie de la page : une image ouverte dans un onglet, non.
+  const page = request.mode === "navigate" && /\/(index\.html)?$/.test(new URL(request.url).pathname);
+  const key = page ? "./" : request;
   const network = fetch(request.mode === "navigate" ? request.url : request, { cache: "no-cache" }).then(async (res) => {
     if (res.ok) await (await caches.open(CACHE)).put(key, res.clone());
     return res;
